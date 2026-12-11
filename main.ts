@@ -8,8 +8,8 @@
 //   MAKEFUN_BOT_DIR    folder that holds POSTS.json (default ".")
 //   MAKEFUN_OUTPUT_DIR folder to write POSTS.json into (default "/output")
 //
-// Phase 1 ships a single format-valid placeholder address in POSTS.json;
-// phase 2 replaces it with the real quote-post addresses before submit.
+// POSTS.json lists the four quote-post addresses published for this
+// round (one per play code, in play-code order).
 
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -51,6 +51,8 @@ for (const item of posts) {
   if (typeof item !== "string") reject("every post address must be a string");
   const parts = addressShape.exec(item);
   if (!parts) reject(`not an X post address: ${item}`);
+  if (parts[2].length < 10)
+    reject(`post id too short to be a real X status id: ${item}`);
   accounts.add(parts[1].toLowerCase());
   if (seenIds.has(parts[2])) reject(`post id listed twice: ${parts[2]}`);
   seenIds.add(parts[2]);
